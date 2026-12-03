@@ -1,0 +1,160 @@
+--MODULO SOP
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity circuito_sop is
+    Port (
+        A : in STD_LOGIC_VECTOR(3 downto 0);
+        S : out STD_LOGIC
+    );
+end circuito_sop;
+
+architecture Behavioral of circuito_sop is
+
+    signal X1, X2, X3, X4 : STD_LOGIC;
+
+begin
+
+    X1 <= not A(3) and not A(2)
+          and not A(1) and A(0);
+
+    X2 <= not A(3) and A(2)
+          and not A(1) and not A(0);
+
+    X3 <= not A(3) and A(2)
+          and A(1) and A(0);
+
+    X4 <= A(3) and A(2)
+          and not A(1) and A(0);
+
+    S <= X1 or X2 or X3 or X4;
+
+end Behavioral;
+
+
+
+
+
+--MODULO POS
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity circuito_pos is
+    Port (
+        A : in STD_LOGIC_VECTOR(3 downto 0);
+        S : out STD_LOGIC
+    );
+end circuito_pos;
+
+architecture Behavioral of circuito_pos is
+
+    signal Y1, Y2, Y3, Y4 : STD_LOGIC;
+    signal Y5, Y6, Y7 : STD_LOGIC;
+
+begin
+
+    Y1 <= A(0) or A(2);
+
+    Y2 <= A(0) or not A(1);
+
+    Y3 <= A(0) or not A(3);
+
+    Y4 <= A(2) or not A(1);
+
+    Y5 <= A(2) or not A(3);
+
+    Y6 <= not A(1) or not A(3);
+
+    Y7 <= A(1) or A(3) or
+          not A(0) or not A(2);
+
+    S <= Y1 and Y2 and Y3 and Y4
+         and Y5 and Y6 and Y7;
+
+end Behavioral;
+
+
+
+
+
+
+--TESTBENCH
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity testbench is
+end testbench;
+
+architecture Behavioral of testbench is
+
+    signal A : STD_LOGIC_VECTOR(3 downto 0);
+    signal S_SOP : STD_LOGIC;
+    signal S_POS : STD_LOGIC;
+
+begin
+
+    U1: entity work.circuito_sop
+        port map (
+            A => A,
+            S => S_SOP
+        );
+
+    U2: entity work.circuito_pos
+        port map (
+            A => A,
+            S => S_POS
+        );
+
+    process
+    begin
+
+        for i in 0 to 15 loop
+
+            A <= std_logic_vector(
+                to_unsigned(i, 4)
+            );
+
+            wait for 10 ns;
+
+            assert S_SOP = S_POS
+                report "Error: SOP y POS diferentes"
+                severity error;
+
+            if (i = 1 or i = 4 or
+                i = 7 or i = 13) then
+
+                assert S_SOP = '1'
+                    report "Error en salida SOP"
+                    severity error;
+
+                assert S_POS = '1'
+                    report "Error en salida POS"
+                    severity error;
+
+            else
+
+                assert S_SOP = '0'
+                    report "Error en salida SOP"
+                    severity error;
+
+                assert S_POS = '0'
+                    report "Error en salida POS"
+                    severity error;
+
+            end if;
+
+        end loop;
+
+        report "Simulacion finalizada correctamente"
+            severity note;
+
+        wait;
+
+    end process;
+
+end Behavioral;
